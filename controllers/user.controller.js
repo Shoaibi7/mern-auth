@@ -13,7 +13,7 @@ const generateToken = (id) => {
 // @access  Public
 const registerUser = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body;
 
     // Check if user exists
     const userExists = await User.findOne({ email });
@@ -23,11 +23,9 @@ const registerUser = async (req, res, next) => {
     }
 
     // Create user
-    const user = await User.create({
-      name,
-      email,
-      password,
-    });
+    const payload = { name, email, password };
+    if (role) payload.role = role;
+    const user = await User.create(payload);
 
     if (user) {
       res.status(201).json({

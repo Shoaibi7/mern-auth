@@ -10,20 +10,21 @@ const {
   bulkDeleteProducts,
 } = require('../controllers/product.controller');
 const { validateProduct, validateObjectId } = require('../middleware/validate.middleware.js');
+const { protect, admin } = require('../middleware/auth.middleware');
 
 // Collection routes
 router
   .route('/')
-  .get(getAllProducts)           // GET    /api/products
-  .post(validateProduct, createProduct)   // POST   /api/products
-  .delete(bulkDeleteProducts);  // DELETE /api/products  (bulk)
+  .get(getAllProducts)
+  .post(protect, admin, validateProduct, createProduct)
+  .delete(protect, admin, bulkDeleteProducts);
 
 // Single resource routes
 router
   .route('/:id')
-  .get(validateObjectId, getProductById)           // GET    /api/products/:id
-  .put(validateObjectId, validateProduct, updateProduct)  // PUT    /api/products/:id
-  .patch(validateObjectId, patchProduct)           // PATCH  /api/products/:id
-  .delete(validateObjectId, deleteProduct);        // DELETE /api/products/:id
+  .get(validateObjectId, getProductById)
+  .put(protect, admin, validateObjectId, validateProduct, updateProduct)
+  .patch(protect, admin, validateObjectId, patchProduct)
+  .delete(protect, admin, validateObjectId, deleteProduct);
 
 module.exports = router;
